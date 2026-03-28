@@ -1,0 +1,205 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Program
+{
+    // Lista de exercícios (cada exercício é um Dictionary)
+    static List<Dictionary<string, object>> exercicios = new List<Dictionary<string, object>>();
+
+    static void Main()
+    {
+        int opcao;
+
+        do
+        {
+            ExibirMenu();
+            int.TryParse(Console.ReadLine(), out opcao);
+
+            switch (opcao)
+            {
+                case 1: AdicionarExercicio(); break;
+                case 2: ListarExercicios(); break;
+                case 3: BuscarPorNome(); break;
+                case 4: FiltrarPorGrupo(); break;
+                case 5: CalcularCargaTotal(); break;
+                case 6: ExercicioMaisPesado(); break;
+                case 7: RemoverExercicio(); break;
+                case 0: Console.WriteLine("Saindo..."); break;
+                default: Console.WriteLine("Opcao invalida."); break;
+            }
+
+        } while (opcao != 0);
+    }
+
+    static void ExibirMenu()
+    {
+        Console.WriteLine("\n=== MENU ===");
+        Console.WriteLine("1 - Adicionar exercicio");
+        Console.WriteLine("2 - Listar exercicios");
+        Console.WriteLine("3 - Buscar exercicio por nome");
+        Console.WriteLine("4 - Filtrar por grupo muscular");
+        Console.WriteLine("5 - Calcular carga total");
+        Console.WriteLine("6 - Exercicio mais pesado");
+        Console.WriteLine("7 - Remover exercicio");
+        Console.WriteLine("0 - Sair");
+        Console.Write("Escolha: ");
+    }
+
+    static void AdicionarExercicio()
+    {
+        Console.Write("Nome: ");
+        string nome = Console.ReadLine();
+
+        if (string.IsNullOrWhiteSpace(nome))
+        {
+            Console.WriteLine("Nome invalido.");
+            return;
+        }
+
+        Console.Write("Grupo muscular: ");
+        string grupo = Console.ReadLine();
+
+        Console.Write("Carga (kg): ");
+        if (!double.TryParse(Console.ReadLine(), out double carga) || carga < 0)
+        {
+            Console.WriteLine("Carga invalida.");
+            return;
+        }
+
+        Console.Write("Repeticoes: ");
+        if (!int.TryParse(Console.ReadLine(), out int reps) || reps < 1)
+        {
+            Console.WriteLine("Repeticoes invalidas.");
+            return;
+        }
+
+        var exercicio = new Dictionary<string, object>
+        {
+            { "nome", nome },
+            { "grupo", grupo },
+            { "carga", carga },
+            { "repeticoes", reps }
+        };
+
+        exercicios.Add(exercicio);
+
+        Console.WriteLine("Exercicio adicionado com sucesso!");
+    }
+
+    static void ListarExercicios()
+    {
+        if (exercicios.Count == 0)
+        {
+            Console.WriteLine("Nenhum exercicio cadastrado.");
+            return;
+        }
+
+        foreach (var ex in exercicios)
+        {
+            Console.WriteLine($"{ex["nome"]} - {ex["grupo"]} - {ex["carga"]}kg - {ex["repeticoes"]} reps");
+        }
+    }
+
+    static void BuscarPorNome()
+    {
+        if (exercicios.Count == 0)
+        {
+            Console.WriteLine("Lista vazia.");
+            return;
+        }
+
+        Console.Write("Digite o nome: ");
+        string busca = Console.ReadLine().ToLower();
+
+        var ex = exercicios.FirstOrDefault(e => e["nome"].ToString().ToLower() == busca);
+
+        if (ex != null)
+        {
+            Console.WriteLine($"{ex["nome"]} - {ex["grupo"]} - {ex["carga"]}kg - {ex["repeticoes"]} reps");
+        }
+        else
+        {
+            Console.WriteLine("Exercicio nao encontrado.");
+        }
+    }
+
+    static void FiltrarPorGrupo()
+    {
+        if (exercicios.Count == 0)
+        {
+            Console.WriteLine("Lista vazia.");
+            return;
+        }
+
+        Console.Write("Grupo muscular: ");
+        string grupoBusca = Console.ReadLine().ToLower();
+
+        var resultados = exercicios
+            .Where(e => e["grupo"].ToString().ToLower() == grupoBusca);
+
+        if (!resultados.Any())
+        {
+            Console.WriteLine("Nenhum exercicio encontrado.");
+            return;
+        }
+
+        foreach (var ex in resultados)
+        {
+            Console.WriteLine(ex["nome"]);
+        }
+    }
+
+    static void CalcularCargaTotal()
+    {
+        if (exercicios.Count == 0)
+        {
+            Console.WriteLine("Lista vazia.");
+            return;
+        }
+
+        double total = exercicios.Sum(e => Convert.ToDouble(e["carga"]));
+        Console.WriteLine($"Carga total: {total} kg");
+    }
+
+    static void ExercicioMaisPesado()
+    {
+        if (exercicios.Count == 0)
+        {
+            Console.WriteLine("Lista vazia.");
+            return;
+        }
+
+        var ex = exercicios.OrderByDescending(e => Convert.ToDouble(e["carga"])).First();
+
+        Console.WriteLine($"Mais pesado: {ex["nome"]} - {ex["carga"]} kg");
+    }
+
+    static void RemoverExercicio()
+    {
+        if (exercicios.Count == 0)
+        {
+            Console.WriteLine("Lista vazia.");
+            return;
+        }
+
+        Console.Write("Nome do exercicio: ");
+        string nome = Console.ReadLine().ToLower();
+
+        var ex = exercicios.FirstOrDefault(e => e["nome"].ToString().ToLower() == nome);
+
+        if (ex != null)
+        {
+            exercicios.Remove(ex);
+            Console.WriteLine("Exercicio removido.");
+        }
+        else
+        {
+            Console.WriteLine("Exercicio nao encontrado.");
+        }
+    }
+}
+
+//Usado List<Dictionary<string, object>>
+//Cada exercício agora é um “registro” único
+//Código mais organizado e menos propenso a erro de índice
